@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>سەرافە — دووکانی دراو</title>
+</head>
+<body>
+<style>
+  /* ══ TOKENS ══ */
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface2: #f8fafc;
+    --text: #0f172a;
+    --text2: #475569;
+    --text3: #94a3b8;
+    --border: #cbd5e1;
+    --border2: #e2e8f0;
+    --green: #22c55e;
+    --green-d: #16a34a;
+    --blue: #2563eb;
+    --cyan: #06b6d4;
+    --purple: #7c3aed;
+    --yellow: #ca8a04;
+    --font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --r: 14px;        /* card radius */
+    --r-sm: 10px;
+    --pad: 16px;
+    --gap: 12px;
+  }
+
+  /* ══ RESET & BASE ══ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 10px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ══ WRAP ══ */
+  .wrap {
+    direction: rtl;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* ══ TOP TITLE ══ */
+  .top-title {
+    text-align: center;
+    font-size: clamp(17px, 4vw, 22px);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: var(--gap);
+    padding: 12px 0 8px;
+  }
+
+  /* ══ CARDS (shared) ══ */
+  .card {
+    border-radius: var(--r);
+    padding: var(--pad);
+    margin-bottom: var(--gap);
+  }
+
+  /* ══ THEORY CARD ══ */
+  .theory-card {
+    background: linear-gradient(135deg, #1e3a5f, #1a4a6b);
+    border: 1.5px solid var(--blue);
+    color: #fff;
+  }
+  .theory-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #93c5fd; }
+  .theory-body  { font-size: 13px; line-height: 1.85; color: #dbeafe; }
+  .theory-body strong { color: #fbbf24; }
+  .theory-row   { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .theory-icon  { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+
+  /* ══ IQD RATE BAR ══ */
+  .iqd-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #fef08a;
+    border: 1.5px solid var(--yellow);
+    border-radius: var(--r-sm);
+    padding: 12px var(--pad);
+    margin-bottom: var(--gap);
+  }
+  .iqd-bar label { font-size: 14px; font-weight: 600; color: #78350f; }
+  .iqd-bar input {
+    font-size: 16px;
+    font-family: monospace;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 2px solid var(--yellow);
+    background: #fff;
+    color: #78350f;
+    font-weight: 700;
+    width: 160px;
+    text-align: center;
+    direction: ltr;
+    outline: none;
+    min-height: 44px;
+  }
+  .iqd-hint { font-size: 13px; color: #92400e; background: #fde68a; padding: 5px 12px; border-radius: 8px; }
+  .iqd-why  { font-size: 12px; color: #78350f; margin-top: 4px; text-align: center; width: 100%; }
+
+  /* ══ IQD CONVERTER CARD ══ */
+  .iqd-conv-card {
+    background: linear-gradient(135deg, #0f2027, #1a3a2a);
+    border: 1.5px solid var(--green);
+    border-radius: var(--r);
+    padding: var(--pad);
+    margin-bottom: var(--gap);
+  }
+  .iqd-conv-title {
+    font-size: 15px; font-weight: 700; color: #86efac;
+    margin-bottom: 14px; text-align: center;
+  }
+  .iqd-conv-row {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .iqd-conv-label {
+    font-size: 13px; color: #bbf7d0;
+    white-space: nowrap; min-width: 90px;
+    text-align: right; flex-shrink: 0;
+  }
+  .iqd-conv-card input[type=number],
+  .iqd-conv-card select {
+    font-size: 15px; padding: 11px 13px;
+    border-radius: 10px; border: 1.5px solid #16a34a;
+    background: #052e16; color: #bbf7d0;
+    font-family: var(--font); flex: 1;
+    direction: rtl; outline: none;
+    min-height: 46px; width: 100%;
+    -webkit-appearance: none;
+  }
+  .iqd-conv-card input[type=number]:focus,
+  .iqd-conv-card select:focus { border-color: #4ade80; }
+  .iqd-conv-res {
+    background: #052e16; border-radius: 10px;
+    padding: 12px 14px; margin-top: 6px;
+    border: 1px solid #166534; display: none;
+  }
+  .iqd-conv-res-row {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 9px 0;
+    border-bottom: 0.5px solid #14532d;
+  }
+  .iqd-conv-res-row:last-child { border-bottom: none; }
+  .iqd-conv-res-lbl { font-size: 13px; color: #86efac; }
+  .iqd-conv-res-val {
+    font-size: 19px; font-weight: 700;
+    font-family: monospace; direction: ltr;
+  }
+  .iqd-conv-steps {
+    background: #0a1f0f; border-radius: 9px;
+    padding: 12px 14px; margin-top: 10px;
+    border: 1px dashed #16a34a; display: none;
+    font-size: 13px; color: #bbf7d0;
+    line-height: 2.1; direction: rtl;
+  }
+  .iqd-conv-steps span.math {
+    font-family: monospace; color: #4ade80;
+    font-weight: 700; direction: ltr; display: inline-block;
+  }
+  .iqd-conv-steps span.lbl { color: #86efac; font-weight: 600; }
+  .iqd-conv-btn-row { display: flex; gap: 10px; margin-top: 12px; }
+  .iqd-conv-btn {
+    flex: 1; padding: 13px; font-size: 14px;
+    font-weight: 600; border: none; border-radius: 10px;
+    cursor: pointer; min-height: 48px;
+  }
+  .iqd-conv-btn-clear {
+    background: #1e3a28; color: #86efac;
+    border: 1px solid #166534;
+  }
+  .iqd-conv-price-row { display: none; }
+
+  /* ══ MAIN GRID (2-col on tablet+, 1-col on phone) ══ */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-radius: var(--r);
+    overflow: hidden;
+    border: 2px solid var(--green);
+  }
+  .panel { padding: var(--pad); background: var(--surface2); }
+  .panel-r { border-right: 2px solid var(--cyan); }  /* RTL: right border separates */
+
+  .ptitle {
+    text-align: center; font-size: 16px; font-weight: 600;
+    margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border2);
+  }
+  .ptitle-l { color: #15803d; }
+  .ptitle-r { color: #0e7490; }
+
+  /* ══ FORM ROWS ══ */
+  .frow { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .flabel {
+    font-size: 13px; color: var(--text2);
+    white-space: nowrap; flex-shrink: 0;
+    min-width: 74px; text-align: right;
+  }
+  select, input[type=number] {
+    font-family: var(--font); font-size: 14px;
+    padding: 11px 12px; border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    width: 100%; outline: none; direction: rtl;
+    min-height: 46px; -webkit-appearance: none;
+  }
+  select:focus, input[type=number]:focus { border-color: var(--green); }
+  .yinput {
+    background: #fef08a !important;
+    border-color: var(--yellow) !important;
+    color: #78350f !important; font-weight: 600;
+  }
+  .arrow { color: #ef4444; font-size: 16px; flex-shrink: 0; }
+  .divider { border: none; border-top: 1px solid var(--border2); margin: 12px 0; }
+  textarea {
+    font-family: var(--font); font-size: 14px;
+    padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    width: 100%; outline: none; resize: vertical;
+    direction: rtl; min-height: 60px;
+  }
+  .cut-btn {
+    width: 100%; margin-top: 12px; padding: 14px;
+    font-size: 16px; font-weight: 600;
+    background: var(--green); color: #fff;
+    border: none; border-radius: 10px; cursor: pointer;
+    min-height: 50px;
+  }
+  .cut-btn:active { background: var(--green-d); }
+  .sec-lbl {
+    font-size: 11px; font-weight: 600; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.07em;
+    margin: 12px 0 6px; text-align: right;
+  }
+
+  /* ══ OP BOX ══ */
+  .op-box {
+    font-size: 13px; padding: 10px 12px;
+    border-radius: 10px; margin-bottom: 8px;
+    display: none; direction: rtl;
+  }
+  .op-mul { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+  .op-div { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .op-title { font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+  .op-why { font-size: 12px; line-height: 1.7; }
+  .op-formula {
+    font-family: monospace; font-size: 13px;
+    background: rgba(255,255,255,0.6); padding: 4px 10px;
+    border-radius: 6px; display: inline-block;
+    margin-top: 5px; direction: ltr;
+  }
+
+  /* ══ EX HINT ══ */
+  .ex-hint {
+    font-size: 12px; color: var(--text3);
+    margin-bottom: 10px; padding: 6px 10px;
+    background: var(--surface); border-radius: 8px;
+    border: 1px solid var(--border2); display: none; text-align: right;
+  }
+  .r-price-row { display: none; }
+
+  /* ══ RESULTS ══ */
+  .res-block {
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--border2); margin-top: 12px;
+  }
+  .res-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px; background: var(--surface);
+    border-bottom: 1px solid var(--border2);
+  }
+  .res-row:last-child { border-bottom: none; }
+  .res-row.hl-iqd { background: #f0fdf4; }
+  .res-label { font-size: 13px; color: var(--text2); }
+  .res-val { font-size: 17px; font-weight: 600; font-family: monospace; direction: ltr; }
+  .v-usd { color: #185FA5; }
+  .v-iqd { color: #0F6E56; }
+  .v-sell { color: #7C3AED; }
+  .v-sell-iqd { color: #0F6E56; }
+
+  /* ══ STEPS BOX ══ */
+  .steps-box {
+    background: var(--surface); border-radius: 10px;
+    border: 1.5px solid var(--blue);
+    padding: 14px; margin-top: 12px; display: none;
+  }
+  .steps-header {
+    font-size: 13px; font-weight: 700; color: var(--blue);
+    margin-bottom: 12px; text-align: right;
+    border-bottom: 1px solid #bfdbfe; padding-bottom: 7px;
+  }
+  .step-row {
+    margin-bottom: 10px; border-radius: 8px;
+    overflow: hidden; border: 1px solid var(--border2);
+  }
+  .step-label {
+    font-size: 12px; font-weight: 600; padding: 7px 12px;
+    display: flex; align-items: center; gap: 6px; direction: rtl;
+  }
+  .step-label-mul   { background: #dcfce7; color: #15803d; }
+  .step-label-div   { background: #fef3c7; color: #92400e; }
+  .step-label-usd   { background: #dbeafe; color: #1d4ed8; }
+  .step-label-iqd   { background: #d1fae5; color: #065f46; }
+  .step-label-final { background: #f3e8ff; color: #6b21a8; }
+  .step-why {
+    font-size: 12px; color: var(--text2);
+    padding: 5px 12px 6px; line-height: 1.7;
+    direction: rtl; background: var(--surface2);
+  }
+  .step-math {
+    font-size: 13px; font-family: monospace; color: var(--text);
+    padding: 6px 12px 7px; direction: ltr;
+    background: var(--surface); font-weight: 600;
+    overflow-x: auto; white-space: nowrap;
+  }
+  .step-row.final .step-math { color: #7C3AED; font-size: 15px; }
+  .step-divider-arrow { text-align: center; color: #9ca3af; font-size: 18px; margin: 3px 0; }
+
+  /* ══ DECIMAL CARD ══ */
+  .decimal-card {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 1.5px solid var(--purple);
+    border-radius: var(--r); padding: var(--pad);
+    margin-bottom: var(--gap); color: #fff;
+  }
+  .decimal-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: #c4b5fd; }
+  .decimal-body  { font-size: 13px; line-height: 1.9; color: #e9d5ff; }
+  .decimal-body strong { color: #fbbf24; }
+  .decimal-body em { color: #86efac; font-style: normal; font-weight: 600; }
+  .decimal-row  { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 9px; }
+  .decimal-icon { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+  .decimal-example-box {
+    background: rgba(255,255,255,0.07); border-radius: 9px;
+    padding: 10px 13px; margin-top: 10px;
+    border: 1px solid rgba(196,181,253,0.3);
+    font-family: monospace; font-size: 13px; direction: ltr;
+    overflow-x: auto;
+  }
+  .decimal-ex-row {
+    display: flex; align-items: center;
+    justify-content: space-between; padding: 5px 0;
+    border-bottom: 0.5px solid rgba(255,255,255,0.1); color: #e9d5ff;
+  }
+  .decimal-ex-row:last-child { border-bottom: none; }
+  .decimal-ex-cur     { color: #fbbf24; font-weight: 700; min-width: 55px; }
+  .decimal-ex-val     { color: #86efac; font-weight: 600; }
+  .decimal-ex-meaning { color: #bfdbfe; font-size: 12px; font-family: var(--font); }
+  .decimal-toggle {
+    cursor: pointer; color: #c4b5fd; font-size: 12px;
+    margin-top: 10px; text-align: center; padding: 6px;
+    background: rgba(124,58,237,0.15); border-radius: 7px;
+    border: 0.5px solid rgba(196,181,253,0.3);
+    user-select: none; -webkit-user-select: none;
+  }
+  .decimal-detail { display: none; margin-top: 10px; }
+
+  /* ══ BRIDGE ══ */
+  .bridge-line {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 8px 12px; background: #eff6ff;
+    border-radius: 8px; margin-top: 8px; font-size: 12px;
+    color: #1d4ed8; font-weight: 500; direction: ltr; flex-wrap: wrap;
+  }
+  .bridge-node {
+    background: var(--blue); color: #fff; border-radius: 6px;
+    padding: 3px 9px; font-size: 12px; font-weight: 700;
+  }
+  .bridge-arrow { color: #60a5fa; font-size: 16px; }
+
+  /* ══ MULTI-CURRENCY PANEL ══ */
+  .mc-card {
+    background: linear-gradient(135deg, #0c1445, #1a1250);
+    border: 1.5px solid #6366f1;
+    border-radius: var(--r); padding: var(--pad);
+    margin-bottom: var(--gap);
+  }
+  .mc-title {
+    font-size: 15px; font-weight: 700; color: #a5b4fc;
+    margin-bottom: 14px; text-align: center;
+  }
+  .mc-input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .mc-label { font-size: 13px; color: #c7d2fe; white-space: nowrap; min-width: 90px; text-align: right; flex-shrink: 0; }
+  .mc-card input[type=number] {
+    font-size: 18px; font-weight: 700; padding: 12px 14px;
+    border-radius: 10px; border: 2px solid #4f46e5;
+    background: #06021a; color: #a5b4fc;
+    font-family: monospace; flex: 1; direction: ltr;
+    text-align: center; outline: none; min-height: 50px;
+    -webkit-appearance: none; width: 100%;
+  }
+  .mc-card input[type=number]:focus { border-color: #818cf8; }
+  .mc-usd-bridge {
+    text-align: center; font-size: 12px; color: #818cf8;
+    margin-bottom: 12px; font-family: monospace;
+    background: rgba(99,102,241,0.15); border-radius: 8px;
+    padding: 7px 12px; display: none;
+  }
+  .mc-table { width: 100%; border-collapse: collapse; border-radius: 10px; overflow: hidden; }
+  .mc-table thead tr { background: rgba(99,102,241,0.3); }
+  .mc-table thead th {
+    font-size: 11px; font-weight: 700; color: #a5b4fc;
+    padding: 9px 12px; text-align: right;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .mc-table thead th.mc-th-amount { text-align: left; direction: ltr; }
+  .mc-table tbody tr { border-bottom: 1px solid rgba(99,102,241,0.2); }
+  .mc-table tbody tr:last-child { border-bottom: none; }
+  .mc-table tbody tr:hover { background: rgba(99,102,241,0.12); }
+  .mc-table td { padding: 11px 12px; vertical-align: middle; }
+  .mc-cur-cell { display: flex; align-items: center; gap: 8px; }
+  .mc-flag { font-size: 18px; }
+  .mc-cur-code { font-size: 13px; font-weight: 700; color: #c7d2fe; }
+  .mc-cur-name { font-size: 11px; color: #818cf8; }
+  .mc-amount { font-size: 17px; font-weight: 700; font-family: monospace; direction: ltr; color: #f0f0ff; }
+  .mc-amount.strong { color: #4ade80; }
+  .mc-amount.weak   { color: #fbbf24; }
+  .mc-amount.usd    { color: #60a5fa; }
+  .mc-rate-cell { font-size: 11px; color: #6366f1; font-family: monospace; direction: ltr; }
+  .mc-bar-wrap { width: 50px; }
+  .mc-bar-track { background: rgba(99,102,241,0.2); border-radius: 4px; height: 5px; overflow: hidden; }
+  .mc-bar-fill  { height: 5px; border-radius: 4px; background: #6366f1; transition: width 0.4s; }
+  .mc-refresh-row { display: flex; justify-content: center; margin-top: 12px; }
+  .mc-refresh-btn {
+    font-size: 13px; padding: 9px 22px; border-radius: 8px;
+    border: 1px solid #4f46e5; background: rgba(99,102,241,0.15);
+    color: #a5b4fc; cursor: pointer; font-family: var(--font); min-height: 44px;
+  }
+  .mc-refresh-btn:active { background: rgba(99,102,241,0.3); }
+  .mc-table tbody tr.mc-data-row { cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .mc-table tbody tr.mc-data-row:hover { background: rgba(99,102,241,0.18); }
+  .mc-table tbody tr.mc-data-row td:first-child::after {
+    content: ' ▾'; font-size: 10px; color: #6366f1; vertical-align: middle;
+  }
+  .mc-table tbody tr.mc-data-row.mc-open td:first-child::after { content: ' ▴'; }
+  .mc-explain-row td {
+    background: rgba(30,20,80,0.7);
+    padding: 0 !important;
+    border-bottom: 1px solid rgba(99,102,241,0.3);
+  }
+  .mc-explain-inner {
+    padding: 12px 14px;
+    font-size: 12px; line-height: 2; color: #c7d2fe;
+    direction: rtl; display: none;
+  }
+  .mc-explain-inner.mc-open { display: block; }
+  .mc-explain-inner span.mce-lbl { color: #a5b4fc; font-weight: 700; }
+  .mc-explain-inner span.mce-math { font-family: monospace; color: #4ade80; font-weight: 700; direction: ltr; display: inline-block; }
+  .mc-explain-inner span.mce-res  { font-family: monospace; color: #f9a8d4; font-weight: 700; font-size: 14px; direction: ltr; display: inline-block; }
+  .mc-explain-inner span.mce-note { color: #818cf8; font-size: 11px; }
+
+  /* ══ RESPONSIVE — single column on phones ══ */
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    :root { --pad: 13px; --gap: 10px; }
+
+    .top-title { font-size: 18px; }
+
+    /* Stack the buy/sell panels vertically */
+    .grid {
+      grid-template-columns: 1fr;
+      border: none;
+      gap: 10px;
+    }
+    .panel {
+      border-radius: var(--r);
+      border: 2px solid var(--green);
+    }
+    .panel-r {
+      border-right: none;       /* remove column separator */
+      border: 2px solid var(--cyan);
+    }
+
+    /* Slightly smaller text on tiny screens */
+    select, input[type=number] { font-size: 15px; min-height: 48px; }
+    .res-val { font-size: 18px; }
+    .iqd-conv-res-val { font-size: 20px; }
+
+    /* Let math scroll horizontally instead of clipping */
+    .step-math { font-size: 12px; }
+
+    /* Multi-currency table on small phones */
+    .mc-amount { font-size: 14px; }
+    .mc-flag   { font-size: 16px; }
+    .mc-table td { padding: 9px 8px; }
+    .mc-card input[type=number] { font-size: 16px; }
+  }
+
+  /* ══ iPad (601–1024px) — keep 2 cols but bigger touch targets ══ */
+  @media (min-width: 601px) and (max-width: 1024px) {
+    body { padding: 14px; }
+    select, input[type=number] { font-size: 15px; min-height: 48px; }
+    .cut-btn { font-size: 17px; min-height: 54px; }
+    .res-val { font-size: 18px; }
+    .ptitle  { font-size: 17px; }
+  }
+
+  /* ══ PROFIT / SPREAD CALCULATOR ══ */
+  .profit-card {
+    background: linear-gradient(135deg, #1a1000, #2d1a00);
+    border: 1.5px solid #d97706;
+    border-radius: var(--r);
+    padding: var(--pad);
+    margin-top: var(--gap);
+    margin-bottom: var(--gap);
+  }
+  .profit-title {
+    font-size: 15px; font-weight: 700; color: #fbbf24;
+    margin-bottom: 6px; text-align: center;
+  }
+  .profit-subtitle {
+    font-size: 12px; color: #a16207; text-align: center;
+    margin-bottom: 16px; padding: 6px 12px;
+    background: rgba(251,191,36,0.08); border-radius: 8px;
+    border: 0.5px solid rgba(217,119,6,0.3);
+  }
+  .profit-row {
+    display: flex; align-items: center;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .profit-label {
+    font-size: 13px; color: #fde68a;
+    white-space: nowrap; min-width: 130px;
+    text-align: right; flex-shrink: 0;
+  }
+  .profit-card select,
+  .profit-card input[type=number] {
+    font-size: 15px; padding: 11px 13px;
+    border-radius: 10px; border: 1.5px solid #92400e;
+    background: #120c00; color: #fde68a;
+    font-family: var(--font); flex: 1;
+    direction: rtl; outline: none;
+    min-height: 46px; width: 100%;
+    -webkit-appearance: none;
+  }
+  .profit-card select:focus,
+  .profit-card input[type=number]:focus { border-color: #fbbf24; }
+  .profit-card input.buy-input {
+    border-color: #166534 !important; color: #86efac !important;
+    background: #052e16 !important;
+  }
+  .profit-card input.sell-input {
+    border-color: #7c2d12 !important; color: #fca5a5 !important;
+    background: #1c0800 !important;
+  }
+  .profit-rate-hint {
+    font-size: 11px; color: #a16207; text-align: center;
+    margin: -6px 0 12px; font-family: monospace;
+    min-height: 16px;
+  }
+  .profit-res {
+    background: #0f0800; border-radius: 10px;
+    border: 1px solid #92400e;
+    display: none; margin-top: 6px;
+  }
+  .profit-res-row {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 11px 14px;
+    border-bottom: 0.5px solid rgba(146,64,14,0.35);
+  }
+  .profit-res-row:last-child { border-bottom: none; }
+  .profit-res-lbl { font-size: 13px; color: #fde68a; }
+  .profit-res-val {
+    font-size: 19px; font-weight: 700;
+    font-family: monospace; direction: ltr;
+  }
+  .profit-res-row.hl-profit { background: rgba(34,197,94,0.07); }
+  .profit-res-row.hl-loss   { background: rgba(239,68,68,0.07); }
+  .profit-steps {
+    background: #080400; border-radius: 9px;
+    padding: 13px 15px; margin-top: 10px;
+    border: 1px dashed #92400e; display: none;
+    font-size: 13px; color: #fde68a;
+    line-height: 2.1; direction: rtl;
+  }
+  .profit-steps .ps-lbl  { color: #fbbf24; font-weight: 700; }
+  .profit-steps .ps-math {
+    font-family: monospace; color: #86efac; font-weight: 700;
+    direction: ltr; display: inline-block;
+  }
+  .profit-btn-row { display: flex; gap: 10px; margin-top: 12px; }
+  .profit-btn {
+    flex: 1; padding: 13px; font-size: 14px; font-weight: 600;
+    border: none; border-radius: 10px; cursor: pointer; min-height: 48px;
+    font-family: var(--font);
+  }
+  .profit-btn-reset {
+    background: #1c1000; color: #fbbf24; border: 1px solid #92400e;
+  }
+  .profit-btn-reset:active { background: #2d1a00; }
+  @media (max-width: 600px) {
+    .profit-label { min-width: 100px; font-size: 12px; }
+  }
+</style>
+
+<div class="wrap">
+  <p class="top-title">🏦 سەرافە — دووکانی دراو</p>
+
+  <!-- ════ THEORY CARD ════ -->
+  <div class="theory-card">
+    <p class="theory-title">📚 بنەمای ژمارەکردن — سیستەمەکە چۆن کاردەکات؟</p>
+    <div class="theory-row">
+      <span class="theory-icon">🌉</span>
+      <span class="theory-body">هەمیشە <strong>دۆلار وەک پرد</strong> بەکاردەهێنین — هەر دراوێک بگۆڕینەوە، ئەمەڵەکە دوو گام دەبێت: <strong>١) بە دۆلار</strong>، دواتر <strong>٢) بۆ دراوی مەبەست</strong>.</span>
+    </div>
+    <div class="theory-row">
+      <span class="theory-icon">✖️</span>
+      <span class="theory-body"><strong>دراوی بەهێز (× جارکردن):</strong> ئەگەر دراوەکە لە دۆلار بەتر بێت، وەک KWD یان EUR، ئەوا نرخەکە پیشان دەدات <em>«١ یەکە = چەند دۆلار»</em>، کە دەبێت <strong>جار بکەیت</strong>.</span>
+    </div>
+    <div class="theory-row">
+      <span class="theory-icon">➗</span>
+      <span class="theory-body"><strong>دراوی لاواز (÷ دابەشکردن):</strong> ئەگەر دراوەکە لە دۆلار کەمتر بێت، وەک TRY یان AED، ئەوا نرخەکە پیشان دەدات <em>«١ دۆلار = چەند یەکە»</em>، کە دەبێت <strong>دابەش بکەیت</strong>.</span>
+    </div>
+  </div>
+
+  <!-- ════ DECIMAL POINT CARD ════ -->
+  <div class="decimal-card">
+    <p class="decimal-title">🔢 بەچی نرخی یۆرۆ و پاوەند بە خاڵی دەسمالی دەنووسرێت؟ (مەسەلەن 1.13 نەک 113)</p>
+
+    <div class="decimal-row">
+      <span class="decimal-icon">💡</span>
+      <span class="decimal-body">
+        نرخی دراوی بەهێز وەک <strong>EUR، GBP، KWD، JOD</strong> واتای ئەمەیە: <em>١ یەکەی ئەو دراوە = چەند دۆلار</em>.
+        چونکە ئەم نرخانە نزیکەی ١ دۆلارن یان زیاترن، دەبێت بە ژمارەی دەسمالی نووسراوبێت نەک ژمارەی گەورە.
+      </span>
+    </div>
+
+    <div class="decimal-row">
+      <span class="decimal-icon">📌</span>
+      <span class="decimal-body">
+        ئەگەر <strong>EUR = 1.13</strong> بنووسرێت، واتایەکەی: <em>١ یۆرۆ = 1.13 دۆلار</em>.
+        ئەگەر بنووسایت <strong>113</strong> — ئەوا واتای ئەمە دەبوو: <em>١ یۆرۆ = 113 دۆلار</em> — کە هەڵەیە!
+      </span>
+    </div>
+
+    <div class="decimal-row">
+      <span class="decimal-icon">🇳🇴🇸🇪</span>
+      <span class="decimal-body">
+        <strong>کرۆنی نەرویژی (NOK) و کرۆنی سویدی (SEK):</strong> هەر دووکیان لە دۆلار کەمترن —
+        واتای: <em>١ دۆلار = ١٠+ کرۆن</em>. بۆیە نرخیان بە ژمارەی گەورەی تەواو دەنووسرێت (10.87، 10.75، ...) و <strong>دابەش (÷)</strong> دەکرێن.
+      </span>
+    </div>
+
+    <div class="decimal-row">
+      <span class="decimal-icon">⚖️</span>
+      <span class="decimal-body">
+        بەپێچەوانەوە، دراوی لاواز وەک <strong>TRY، AED، SAR، NOK، SEK</strong> نرخیان زیاتر لە ١ دۆلارە،
+        واتای: <em>١ دۆلار = چەند یەکەی ئەو دراوە</em> — بۆیە ژمارەی گەورەی تەواو دەنووسرێت (٣.٧٥، ٤٤.٣٢، ...).
+      </span>
+    </div>
+
+    <!-- Quick reference table -->
+    <div class="decimal-example-box">
+      <div class="decimal-ex-row" style="color:#c4b5fd;font-weight:700;font-family:var(--font);font-size:11px;border-bottom:1px solid rgba(196,181,253,0.4)!important;">
+        <span style="min-width:50px;">دراو</span>
+        <span>نرخ</span>
+        <span style="color:#c4b5fd;">واتا</span>
+      </div>
+      <div class="decimal-ex-row">
+        <span class="decimal-ex-cur">EUR 🇪🇺</span>
+        <span class="decimal-ex-val">1.13</span>
+        <span class="decimal-ex-meaning">1 EUR = $1.13</span>
+      </div>
+      <div class="decimal-ex-row">
+        <span class="decimal-ex-cur">GBP 🇬🇧</span>
+        <span class="decimal-ex-val">1.33</span>
+        <span class="decimal-ex-meaning">1 GBP = $1.33</span>
+      </div>
+      <div class="decimal-ex-row">
+        <span class="decimal-ex-cur">KWD 🇰🇼</span>
+        <span class="decimal-ex-val">3.26</span>
+        <span class="decimal-ex-meaning">1 KWD = $3.26</span>
+      </div>
+      <div class="decimal-ex-row">
+        <span class="decimal-ex-cur">CHF 🇨🇭</span>
+        <span class="decimal-ex-val">1.13</span>
+        <span class="decimal-ex-meaning">1 CHF = $1.13</span>
+      </div>
+      <div class="decimal-ex-row">
+        <span class="decimal-ex-cur">JOD 🇯🇴</span>
+        <span class="decimal-ex-val">1.41</span>
+        <span class="decimal-ex-meaning">1 JOD = $1.41</span>
+      </div>
+      <div class="decimal-ex-row">
+        <span class="decimal-ex-cur">CAD 🇨🇦</span>
+        <span class="decimal-ex-val">0.73</span>
+        <span class="decimal-ex-meaning">1 CAD = $0.73</span>
+      </div>
+      <div class="decimal-ex-row">
+        <span class="decimal-ex-cur">AUD 🇦🇺</span>
+        <span class="decimal-ex-val">0.64</span>
+        <span class="decimal-ex-meaning">1 AUD = $0.64</span>
+      </div>
+      <div class="decimal-ex-row" style="opacity:0.6;font-size:11px;">
+        <span class="decimal-ex-cur" style="color:#f87171;">NOK 🇳🇴</span>
+        <span class="decimal-ex-val" style="color:#f87171;">10.87</span>
+        <span class="decimal-ex-meaning" style="color:#fca5a5;">$1 = 10.87 NOK</span>
+      </div>
+      <div class="decimal-ex-row" style="opacity:0.6;font-size:11px;">
+        <span class="decimal-ex-cur" style="color:#f87171;">SEK 🇸🇪</span>
+        <span class="decimal-ex-val" style="color:#f87171;">10.75</span>
+        <span class="decimal-ex-meaning" style="color:#fca5a5;">$1 = 10.75 SEK</span>
+      </div>
+      <div class="decimal-ex-row" style="opacity:0.6;font-size:11px;">
+        <span class="decimal-ex-cur" style="color:#f87171;">SAR 🇸🇦</span>
+        <span class="decimal-ex-val" style="color:#f87171;">3.75</span>
+        <span class="decimal-ex-meaning" style="color:#fca5a5;">$1 = 3.75 SAR</span>
+      </div>
+      <div class="decimal-ex-row" style="opacity:0.6;font-size:11px;">
+        <span class="decimal-ex-cur" style="color:#f87171;">AED 🇦🇪</span>
+        <span class="decimal-ex-val" style="color:#f87171;">3.67</span>
+        <span class="decimal-ex-meaning" style="color:#fca5a5;">$1 = 3.67 AED</span>
+      </div>
+      <div class="decimal-ex-row" style="opacity:0.6;font-size:11px;">
+        <span class="decimal-ex-cur" style="color:#f87171;">TRY 🇹🇷</span>
+        <span class="decimal-ex-val" style="color:#f87171;">44.32</span>
+        <span class="decimal-ex-meaning" style="color:#fca5a5;">$1 = 44.32 TRY</span>
+      </div>
+    </div>
+
+    <!-- Expandable deeper explanation -->
+    <div class="decimal-toggle" onclick="toggleDecimal()">
+      ▼ زیاتر بزانە — بۆچی سیستەمی خاڵی دەسمالی بەکاردێت؟
+    </div>
+    <div class="decimal-detail" id="decimal-detail">
+      <div class="decimal-row" style="margin-top:8px;">
+        <span class="decimal-icon">🌍</span>
+        <span class="decimal-body">
+          <strong>دیاری کردنی IMF و بازاڕی فارێکس (Forex):</strong> سیستەمی دراو لە ئاستی جیهانی یەکساندراوە.
+          بازاڕی فارێکس هەر دراوێک بەرامبەر دۆلار دیاری دەکات بە فۆرماتی <em>X.XXXX</em> — بۆیە
+          ١ EUR = 1.1305 دۆلار نووسراوە نەک 113.05.
+        </span>
+      </div>
+      <div class="decimal-row">
+        <span class="decimal-icon">🧮</span>
+        <span class="decimal-body">
+          <strong>دەقیقیی زیاتر:</strong> خاڵی دەسمالی ڕێگە دەدات ژمارەکردن زیاتر دەقیق بێت.
+          مەسەلەن <em>1.1305</em> جیاوازی زۆری هەیە لەگەڵ <em>1.1295</em> — ئەم جیاوازیە
+          بۆ سەرافەوان زۆر گرینگە، تایبەتی کاتێک بڕی پارەی گەورە دەگۆڕرێت.
+        </span>
+      </div>
+      <div class="decimal-row">
+        <span class="decimal-icon">📊</span>
+        <span class="decimal-body">
+          <strong>ژمارەکردن ئاسانترە:</strong> ئەگەر <em>500 EUR</em> هەستت:
+          <em>500 × 1.13 = $565</em> — ئاسانە. ئەگەر نرخ 113 بووایە و واتای تۆ ئەوا بوایە
+          <em>500 × 113 = $56,500</em> — هەڵەی گەورەیەک دروست دەبوو!
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ IQD RATE BAR ════ -->
+  <div class="iqd-bar">
+    <label>🇮🇶 نرخی دۆلار بە دینار :</label>
+    <input type="number" id="iqd-rate" value="1536.50" step="0.01" placeholder="1536.50">
+    <span class="iqd-hint">١ دۆلار = چەند دینار</span>
+    <p class="iqd-why">📌 ئەمە بنەمای هەموو ژمارەکردنەکانە — دراوی عێراقی هەمیشە لەگەڵ ئەم نرخە دەگۆڕدرێت</p>
+  </div>
+
+  <!-- ════ IQD → ANY CURRENCY CONVERTER ════ -->
+  <div class="iqd-conv-card">
+    <p class="iqd-conv-title">🇮🇶 → 💱 دینار بدە — هەر دراوێک وەربگرە</p>
+
+    <!-- IQD Amount -->
+    <div class="iqd-conv-row">
+      <span class="iqd-conv-label">بڕی دینار :</span>
+      <input type="number" id="ic-iqd" placeholder="بڕی دینار بنووسە" step="any" oninput="icCalc()">
+    </div>
+
+    <!-- Target currency -->
+    <div class="iqd-conv-row">
+      <span class="iqd-conv-label">بۆ دراوی :</span>
+      <select id="ic-cur" onchange="icCurChange()">
+        <option value="">-- دراوی مەبەست --</option>
+        <optgroup label="── × جار (بەهێزتر) ──">
+          <option value="USD">🇺🇸 دۆلار USD</option>
+          <option value="KWD">🇰🇼 دینار کوەیتی KWD</option>
+          <option value="BHD">🇧🇭 دینار بەحرەینی BHD</option>
+          <option value="OMR">🇴🇲 ریال عومانی OMR</option>
+          <option value="JOD">🇯🇴 دینار ئوردونی JOD</option>
+          <option value="GBP">🇬🇧 پاوەند GBP</option>
+          <option value="EUR">🇪🇺 یۆرۆ EUR</option>
+          <option value="CHF">🇨🇭 فرانک سویسری CHF</option>
+          <option value="SGD">🇸🇬 دۆلاری سینگاپور SGD</option>
+          <option value="AUD">🇦🇺 دۆلاری ئوسترالیا AUD</option>
+          <option value="CAD">🇨🇦 دۆلاری کەنەدا CAD</option>
+          <option value="NZD">🇳🇿 دۆلاری نیوزیلەند NZD</option>
+        </optgroup>
+        <optgroup label="── ÷ دابەش (لاوازتر) ──">
+          <option value="TRY">🇹🇷 لیرەی تورک TRY</option>
+          <option value="SAR">🇸🇦 ریال سعودی SAR</option>
+          <option value="AED">🇦🇪 درهمی ئیمارات AED</option>
+          <option value="QAR">🇶🇦 ریالی قەتەر QAR</option>
+          <option value="NOK">🇳🇴 کرۆنی نەرویژی NOK</option>
+          <option value="SEK">🇸🇪 کرۆنی سویدی SEK</option>
+          <option value="CNY">🇨🇳 یوانی چین CNY</option>
+          <option value="INR">🇮🇳 روپیەی هیند INR</option>
+          <option value="PKR">🇵🇰 روپیەی پاکستان PKR</option>
+          <option value="EGP">🇪🇬 پاوەندی میسر EGP</option>
+          <option value="TRY">🇹🇷 لیرەی تورک TRY</option>
+          <option value="RUB">🇷🇺 روبڵی ڕووسیا RUB</option>
+          <option value="JPY">🇯🇵 ینی ژاپۆن JPY</option>
+          <option value="KRW">🇰🇷 وۆنی کۆریا KRW</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- Optional manual rate for target -->
+    <div class="iqd-conv-row iqd-conv-price-row" id="ic-price-row">
+      <span class="iqd-conv-label">نرخی دەستی :</span>
+      <input type="number" id="ic-price" placeholder="نرخ بنووسە (ئەختیاری)" step="any" oninput="icCalc()" style="background:#0a2010;">
+    </div>
+
+    <!-- Results -->
+    <div class="iqd-conv-res" id="ic-res">
+      <div class="iqd-conv-res-row">
+        <span class="iqd-conv-res-lbl">🇮🇶 دینار داوە</span>
+        <span class="iqd-conv-res-val" id="ic-r-iqd" style="color:#4ade80;">—</span>
+      </div>
+      <div class="iqd-conv-res-row">
+        <span class="iqd-conv-res-lbl">🇺🇸 بە دۆلار</span>
+        <span class="iqd-conv-res-val" id="ic-r-usd" style="color:#60a5fa;">—</span>
+      </div>
+      <div class="iqd-conv-res-row">
+        <span class="iqd-conv-res-lbl" id="ic-r-cur-lbl">💱 ئەنجام</span>
+        <span class="iqd-conv-res-val" id="ic-r-out" style="color:#f9a8d4;">—</span>
+      </div>
+    </div>
+
+    <!-- Step-by-step explanation -->
+    <div class="iqd-conv-steps" id="ic-steps"></div>
+
+    <!-- Buttons -->
+    <div class="iqd-conv-btn-row">
+      <button class="iqd-conv-btn iqd-conv-btn-clear" onclick="icReset()">✂ سڕینەوە</button>
+    </div>
+  </div>
+
+  <!-- ════ MULTI-CURRENCY PANEL ════ -->
+  <div class="mc-card">
+    <p class="mc-title">📊 هەموو دراوەکان لەیەکجا — بە یەک بڕی دینار</p>
+    <p style="text-align:center;font-size:11px;color:#6366f1;margin-bottom:14px;margin-top:-10px;">👆 هەر ڕیزێک بکە کلیک بۆ دیتنی چۆنیەتی ژمارەکردن</p>
+
+    <div class="mc-input-row">
+      <span class="mc-label">🇮🇶 بڕی دینار :</span>
+      <input type="number" id="mc-iqd" placeholder="0" step="any" oninput="mcCalc()">
+    </div>
+
+    <div class="mc-usd-bridge" id="mc-bridge"></div>
+
+    <table class="mc-table">
+      <thead>
+        <tr>
+          <th>دراو</th>
+          <th class="mc-th-amount">بڕ و ئەنجام</th>
+        </tr>
+      </thead>
+      <tbody id="mc-tbody">
+        <tr><td colspan="2" style="text-align:center;color:#6366f1;font-size:13px;padding:18px 0;">بڕی دینار بنووسە بۆ بینینی ئەنجامەکان...</td></tr>
+      </tbody>
+    </table>
+
+    <div class="mc-refresh-row">
+      <button class="mc-refresh-btn" onclick="mcCalc()">↺ نوێکردنەوە</button>
+    </div>
+  </div>
+
+  <!-- ════ MAIN GRID ════ -->
+  <div class="grid">
+
+    <!-- ─── LEFT: BUY ─── -->
+    <div class="panel panel-l">
+      <p class="ptitle ptitle-l">لەلای ئێمە — کڕین</p>
+      <div class="frow">
+        <span class="flabel">دراو :</span>
+        <select id="l-cur" onchange="onCurChange('l')">
+          <option value="">-- هەڵبژێرە --</option>
+          <optgroup label="── × جار (بەهێزتر) ──">
+            <option value="KWD">🇰🇼 دینار کوەیتی KWD</option>
+            <option value="BHD">🇧🇭 دینار بەحرەینی BHD</option>
+            <option value="OMR">🇴🇲 ریال عومانی OMR</option>
+            <option value="JOD">🇯🇴 دینار ئوردونی JOD</option>
+            <option value="GBP">🇬🇧 پاوەند GBP</option>
+            <option value="EUR">🇪🇺 یۆرۆ EUR</option>
+            <option value="CHF">🇨🇭 فرانکی سویسری CHF</option>
+            <option value="USD">🇺🇸 دۆلار USD</option>
+            <option value="SGD">🇸🇬 دۆلاری سینگاپور SGD</option>
+            <option value="AUD">🇦🇺 دۆلاری ئوسترالیا AUD</option>
+            <option value="CAD">🇨🇦 دۆلاری کەنەدا CAD</option>
+            <option value="NZD">🇳🇿 دۆلاری نیوزیلەند NZD</option>
+          </optgroup>
+          <optgroup label="── ÷ دابەش (لاوازتر) ──">
+            <option value="IQD">🇮🇶 دینار IQD</option>
+            <option value="NOK">🇳🇴 کرۆنی نەرویژی NOK</option>
+            <option value="SEK">🇸🇪 کرۆنی سویدی SEK</option>
+            <option value="TRY">🇹🇷 لیرەی تورک TRY</option>
+            <option value="SAR">🇸🇦 ریال SAR</option>
+            <option value="AED">🇦🇪 درهم AED</option>
+            <option value="QAR">🇶🇦 ریالی قەتەر QAR</option>
+            <option value="CNY">🇨🇳 یوانی چین CNY</option>
+            <option value="INR">🇮🇳 روپیەی هیند INR</option>
+            <option value="PKR">🇵🇰 روپیەی پاکستان PKR</option>
+            <option value="EGP">🇪🇬 پاوەندی میسر EGP</option>
+            <option value="SYP">🇸🇾 پاوەندی سووریا SYP</option>
+            <option value="LBP">🇱🇧 پاوەندی لوبنان LBP</option>
+            <option value="IRR">🇮🇷 ریال ئێران IRR</option>
+            <option value="MAD">🇲🇦 درهمی مەغریب MAD</option>
+            <option value="DZD">🇩🇿 دینار جەزائیر DZD</option>
+            <option value="TND">🇹🇳 دینار تونس TND</option>
+            <option value="MXN">🇲🇽 پێسۆی مێکسیک MXN</option>
+            <option value="BRL">🇧🇷 ریالی برازیل BRL</option>
+            <option value="RUB">🇷🇺 روبڵی ڕووسیا RUB</option>
+            <option value="JPY">🇯🇵 ینی ژاپۆن JPY</option>
+            <option value="KRW">🇰🇷 وۆنی کۆریا KRW</option>
+            <option value="IDR">🇮🇩 روپیەی ئیندونیزیا IDR</option>
+            <option value="NGN">🇳🇬 نایرەی نیجیریا NGN</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="op-box" id="l-op-box"></div>
+      <div class="ex-hint" id="l-ex-hint"></div>
+      <div class="frow">
+        <span class="flabel">نرخی ئەمڕۆ :</span>
+        <span class="arrow">⇔</span>
+        <input type="number" id="l-price" class="yinput" placeholder="نرخ بنووسە" step="any">
+      </div>
+      <div class="frow">
+        <span class="flabel">بڕی پارە :</span>
+        <span class="arrow">⇔</span>
+        <input type="number" id="l-amount" placeholder="0" step="any">
+      </div>
+      <div class="divider"></div>
+      <div class="frow" style="align-items:flex-start;">
+        <span class="flabel">تێبینی :</span>
+        <textarea id="note" rows="2" placeholder="تێبینی بنووسە..."></textarea>
+      </div>
+      <button class="cut-btn" onclick="doReset()">✂ قەت کردن</button>
+    </div>
+
+    <!-- ─── RIGHT: SELL ─── -->
+    <div class="panel panel-r">
+      <p class="ptitle ptitle-r">لەسەر ئێمە — فرۆشتن</p>
+      <div class="frow">
+        <span class="flabel">دراو :</span>
+        <select id="r-cur" onchange="onCurChange('r')">
+          <option value="">-- هەڵبژێرە --</option>
+          <optgroup label="── × جار (بەهێزتر) ──">
+            <option value="KWD">🇰🇼 دینار کوەیتی KWD</option>
+            <option value="BHD">🇧🇭 دینار بەحرەینی BHD</option>
+            <option value="OMR">🇴🇲 ریال عومانی OMR</option>
+            <option value="JOD">🇯🇴 دینار ئوردونی JOD</option>
+            <option value="GBP">🇬🇧 پاوەند GBP</option>
+            <option value="EUR">🇪🇺 یۆرۆ EUR</option>
+            <option value="CHF">🇨🇭 فرانکی سویسری CHF</option>
+            <option value="USD">🇺🇸 دۆلار USD</option>
+            <option value="SGD">🇸🇬 دۆلاری سینگاپور SGD</option>
+            <option value="AUD">🇦🇺 دۆلاری ئوسترالیا AUD</option>
+            <option value="CAD">🇨🇦 دۆلاری کەنەدا CAD</option>
+            <option value="NZD">🇳🇿 دۆلاری نیوزیلەند NZD</option>
+          </optgroup>
+          <optgroup label="── ÷ دابەش (لاوازتر) ──">
+            <option value="IQD">🇮🇶 دینار IQD</option>
+            <option value="NOK">🇳🇴 کرۆنی نەرویژی NOK</option>
+            <option value="SEK">🇸🇪 کرۆنی سویدی SEK</option>
+            <option value="TRY">🇹🇷 لیرەی تورک TRY</option>
+            <option value="SAR">🇸🇦 ریال SAR</option>
+            <option value="AED">🇦🇪 درهم AED</option>
+            <option value="CNY">🇨🇳 یوانی چین CNY</option>
+            <option value="INR">🇮🇳 روپیەی هیند INR</option>
+            <option value="PKR">🇵🇰 روپیەی پاکستان PKR</option>
+            <option value="EGP">🇪🇬 پاوەندی میسر EGP</option>
+            <option value="SYP">🇸🇾 پاوەندی سووریا SYP</option>
+            <option value="LBP">🇱🇧 پاوەندی لوبنان LBP</option>
+            <option value="IRR">🇮🇷 ریال ئێران IRR</option>
+            <option value="MAD">🇲🇦 درهمی مەغریب MAD</option>
+            <option value="DZD">🇩🇿 دینار جەزائیر DZD</option>
+            <option value="TND">🇹🇳 دینار تونس TND</option>
+            <option value="MXN">🇲🇽 پێسۆی مێکسیک MXN</option>
+            <option value="BRL">🇧🇷 ریالی برازیل BRL</option>
+            <option value="RUB">🇷🇺 روبڵی ڕووسیا RUB</option>
+            <option value="JPY">🇯🇵 ینی ژاپۆن JPY</option>
+            <option value="KRW">🇰🇷 وۆنی کۆریا KRW</option>
+            <option value="IDR">🇮🇩 روپیەی ئیندونیزیا IDR</option>
+            <option value="NGN">🇳🇬 نایرەی نیجیریا NGN</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="op-box" id="r-op-box"></div>
+      <div class="ex-hint" id="r-ex-hint"></div>
+
+      <div class="frow r-price-row" id="r-price-row">
+        <span class="flabel">نرخی ئەمڕۆ :</span>
+        <span class="arrow">⇔</span>
+        <input type="number" id="r-price" class="yinput" placeholder="نرخ بنووسە" step="any">
+      </div>
+
+      <div class="frow">
+        <span class="flabel">بڕی پارە :</span>
+        <span class="arrow">⇔</span>
+        <input type="number" id="r-amount" placeholder="0" step="any">
+      </div>
+
+      <div class="divider"></div>
+      <p class="sec-lbl">ئەنجامی ئێستا</p>
+      <div class="res-block">
+        <div class="res-row">
+          <span class="res-val v-usd" id="res-usd">—</span>
+          <span class="res-label">🇺🇸 بە دۆلار</span>
+        </div>
+        <div class="res-row">
+          <span class="res-val v-iqd" id="res-iqd">—</span>
+          <span class="res-label">🇮🇶 بە دینار (کڕین)</span>
+        </div>
+        <div class="res-row">
+          <span class="res-val v-sell" id="res-sell">—</span>
+          <span class="res-label" id="res-sell-lbl">🏦 بڕی فرۆشتن</span>
+        </div>
+        <div class="res-row hl-iqd" id="sell-iqd-row" style="display:none;">
+          <span class="res-val v-sell-iqd" id="res-sell-iqd">—</span>
+          <span class="res-label" id="res-sell-iqd-lbl">🇮🇶 بڕی فرۆشتن بە دینار</span>
+        </div>
+      </div>
+
+      <!-- ════ RICH STEPS BOX ════ -->
+      <div class="steps-box" id="steps-box">
+        <p class="steps-header">🔢 چۆنیەتی ژمارەکردن — گام بە گام</p>
+
+        <!-- Step 1: to USD -->
+        <div class="step-row" id="sr1">
+          <div class="step-label" id="sl1-label"></div>
+          <div class="step-why" id="sl1-why"></div>
+          <div class="step-math" id="s1"></div>
+        </div>
+
+        <div class="step-divider-arrow">↓</div>
+
+        <!-- Step 2: USD × IQD rate -->
+        <div class="step-row">
+          <div class="step-label step-label-iqd">🇮🇶 گام ٢ — گۆڕینی بۆ دینار عێراقی</div>
+          <div class="step-why">دۆلارەکانمان جار دەکەینە بە نرخی دینار، چونکە هەر دراوێکمان لەناو عێراق بمینێت دینار دەبێت.</div>
+          <div class="step-math" id="s2"></div>
+        </div>
+
+        <div class="step-divider-arrow">↓</div>
+
+        <!-- Step 3: bridge visual -->
+        <div class="step-row">
+          <div class="step-label step-label-usd">🌉 پرد — دۆلار وەک ناوەڕاست</div>
+          <div class="step-why" id="sl3-why">هەر دراوێک گۆڕینەوە، ئەمەڵەکە ئەمەی لەخۆدەگرێت: دراوی کڕینەوە → دۆلار → دراوی فرۆشتن. دۆلار وەک پرد کاردەکات.</div>
+          <div class="step-math">
+            <div class="bridge-line" id="bridge-line">
+              <span class="bridge-node" id="bridge-src">—</span>
+              <span class="bridge-arrow">→</span>
+              <span class="bridge-node" style="background:#0e7490;">USD $</span>
+              <span class="bridge-arrow">→</span>
+              <span class="bridge-node" id="bridge-dst">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-divider-arrow">↓</div>
+
+        <!-- Step 4: Final -->
+        <div class="step-row final">
+          <div class="step-label step-label-final">✅ ئەنجامی کۆتایی</div>
+          <div class="step-math" id="s3"></div>
+        </div>
+      </div>
+
+    </div><!-- /panel-r -->
+  </div><!-- /grid -->
+
+  <!-- ════ PROFIT / SPREAD CALCULATOR ════ -->
+  <div class="profit-card">
+    <p class="profit-title">💹 ژمارەکردنی سوود و سپرێد</p>
+    <p class="profit-subtitle">نرخی کڕین و فرۆشتن بنووسە — قازانجی هەر مامەڵەیەک دەبینیت</p>
+
+    <!-- Currency -->
+    <div class="profit-row">
+      <span class="profit-label">دراو :</span>
+      <select id="pr-cur" onchange="prCurChange()">
+        <option value="">-- دراوی مەبەست --</option>
+        <optgroup label="── × جار (بەهێزتر) ──">
+          <option value="USD">🇺🇸 دۆلار USD</option>
+          <option value="KWD">🇰🇼 دینار کوەیتی KWD</option>
+          <option value="BHD">🇧🇭 دینار بەحرەینی BHD</option>
+          <option value="OMR">🇴🇲 ریال عومانی OMR</option>
+          <option value="JOD">🇯🇴 دینار ئوردونی JOD</option>
+          <option value="GBP">🇬🇧 پاوەند GBP</option>
+          <option value="EUR">🇪🇺 یۆرۆ EUR</option>
+          <option value="CHF">🇨🇭 فرانکی سویسری CHF</option>
+          <option value="AUD">🇦🇺 دۆلاری ئوسترالیا AUD</option>
+          <option value="CAD">🇨🇦 دۆلاری کەنەدا CAD</option>
+        </optgroup>
+        <optgroup label="── ÷ دابەش (لاوازتر) ──">
+          <option value="TRY">🇹🇷 لیرەی تورک TRY</option>
+          <option value="SAR">🇸🇦 ریال سعودی SAR</option>
+          <option value="AED">🇦🇪 درهمی ئیمارات AED</option>
+          <option value="QAR">🇶🇦 ریالی قەتەر QAR</option>
+          <option value="IRR">🇮🇷 ریال ئێران IRR</option>
+          <option value="EGP">🇪🇬 پاوەندی میسر EGP</option>
+          <option value="INR">🇮🇳 روپیەی هیند INR</option>
+          <option value="RUB">🇷🇺 روبڵی ڕووسیا RUB</option>
+          <option value="TND">🇹🇳 دینار تونس TND</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- Amount -->
+    <div class="profit-row">
+      <span class="profit-label">بڕ :</span>
+      <input type="number" id="pr-amt" placeholder="بڕی دراوی بیانی" step="any" oninput="prCalcProfit()">
+    </div>
+
+    <!-- Buy Rate (IQD per 1 unit) -->
+    <div class="profit-row">
+      <span class="profit-label">🟢 نرخی کڕین (IQD) :</span>
+      <input type="number" id="pr-buy" class="buy-input" placeholder="چەند دینار بۆ ١ یەکە" step="any" oninput="prCalcProfit()">
+    </div>
+
+    <!-- Sell Rate (IQD per 1 unit) -->
+    <div class="profit-row">
+      <span class="profit-label">🔴 نرخی فرۆشتن (IQD) :</span>
+      <input type="number" id="pr-sell" class="sell-input" placeholder="چەند دینار بۆ ١ یەکە" step="any" oninput="prCalcProfit()">
+    </div>
+
+    <p class="profit-rate-hint" id="pr-rate-hint"></p>
+
+    <!-- Results -->
+    <div class="profit-res" id="pr-res">
+      <div class="profit-res-row">
+        <span class="profit-res-lbl">📏 سپرێد بە یەکە</span>
+        <span class="profit-res-val" id="pr-spread">—</span>
+      </div>
+      <div class="profit-res-row" id="pr-total-iqd-row">
+        <span class="profit-res-lbl">🇮🇶 سووی کۆی (IQD)</span>
+        <span class="profit-res-val" id="pr-profit-iqd">—</span>
+      </div>
+      <div class="profit-res-row">
+        <span class="profit-res-lbl">🇺🇸 سووی کۆی ($)</span>
+        <span class="profit-res-val" id="pr-profit-usd">—</span>
+      </div>
+      <div class="profit-res-row">
+        <span class="profit-res-lbl">📊 لایەنی سوود</span>
+        <span class="profit-res-val" id="pr-pct" style="color:#a78bfa;">—</span>
+      </div>
+    </div>
+
+    <!-- Step-by-step breakdown -->
+    <div class="profit-steps" id="pr-steps"></div>
+
+    <!-- Reset button -->
+    <div class="profit-btn-row">
+      <button class="profit-btn profit-btn-reset" onclick="prReset()">✂ سڕینەوە</button>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+const STRONG = new Set(['KWD','BHD','OMR','JOD','GBP','EUR','CHF','SGD','BND','AUD','CAD','NZD']);
+const BIG = new Set(['IRR','LBP','IDR','SYP','KRW','NGN','JPY','PKR']);
+
+let LIVE = {
+  USD:1, IQD:1536.50,
+  KWD:3.2625, BHD:2.6596, OMR:2.5974, JOD:1.4104,
+  GBP:1.3350, EUR:1.1505, CHF:1.1300,
+  SGD:0.7500, BND:0.7500, AUD:0.6400, CAD:0.7300, NZD:0.5800,
+  NOK:10.87, SEK:10.75,
+  TRY:44.32, SAR:3.75, AED:3.6725, QAR:3.64,
+  CNY:7.24, INR:86.50, PKR:278.0, EGP:50.50,
+  SYP:12900, LBP:89500, IRR:1316603,
+  MAD:9.90, DZD:134.0, TND:3.10,
+  MXN:17.80, BRL:5.80, RUB:89.0,
+  JPY:149.0, KRW:1350.0, IDR:15800.0, NGN:1600.0
+};
+
+const INFO = {
+  USD:{op:'none',hint:'نرخ: 1',ex:''},
+  IQD:{op:'div',hint:'$1 = چەند دینار (÷)',ex:'نموونە: 1536 → 3000 ÷ 1536 = $1.95'},
+  KWD:{op:'mul',hint:'1 KWD = چەند دۆلار (×)',ex:'نموونە: 3.26 → 61.30 × 3.26 = $199.8'},
+  BHD:{op:'mul',hint:'1 BHD = چەند دۆلار (×)',ex:'نموونە: 2.65 → 100 × 2.65 = $265'},
+  OMR:{op:'mul',hint:'1 OMR = چەند دۆلار (×)',ex:'نموونە: 2.60 → 100 × 2.60 = $260'},
+  JOD:{op:'mul',hint:'1 JOD = چەند دۆلار (×)',ex:'نموونە: 1.41 → 200 × 1.41 = $282'},
+  GBP:{op:'mul',hint:'1 GBP = چەند دۆلار (×)',ex:'نموونە: 1.34 → 500 × 1.34 = $670'},
+  EUR:{op:'mul',hint:'1 EUR = چەند دۆلار (×)',ex:'نموونە: 1.15 → 1000 × 1.15 = $1150'},
+  CHF:{op:'mul',hint:'1 CHF = چەند دۆلار (×)',ex:'نموونە: 1.13 → 500 × 1.13 = $565'},
+  SGD:{op:'mul',hint:'1 SGD = چەند دۆلار (×)',ex:'نموونە: 0.75 → 1000 × 0.75 = $750'},
+  AUD:{op:'mul',hint:'1 AUD = چەند دۆلار (×)',ex:'نموونە: 0.64 → 1000 × 0.64 = $640'},
+  CAD:{op:'mul',hint:'1 CAD = چەند دۆلار (×)',ex:'نموونە: 0.73 → 1000 × 0.73 = $730'},
+  NZD:{op:'mul',hint:'1 NZD = چەند دۆلار (×)',ex:'نموونە: 0.58 → 1000 × 0.58 = $580'},
+  NOK:{op:'div',hint:'$1 = چەند کرۆن نەرویژی (÷)',ex:'نموونە: 10.87 → 1087 ÷ 10.87 = $100'},
+  SEK:{op:'div',hint:'$1 = چەند کرۆن سویدی (÷)',ex:'نموونە: 10.75 → 1075 ÷ 10.75 = $100'},
+  TRY:{op:'div',hint:'$1 = چەند لیرە (÷)',ex:'نموونە: 44.90 → 2000 ÷ 44.90 = $44.54'},
+  SAR:{op:'div',hint:'$1 = چەند ریال (÷)',ex:'نموونە: 3.75 → 375 ÷ 3.75 = $100'},
+  AED:{op:'div',hint:'$1 = چەند درهم (÷)',ex:'نموونە: 3.67 → 367 ÷ 3.67 = $100'},
+  QAR:{op:'div',hint:'$1 = چەند ریالی قەتەر (÷)',ex:'نموونە: 3.64 → 364 ÷ 3.64 = $100'},
+  CNY:{op:'div',hint:'$1 = چەند یوان (÷)',ex:'نموونە: 7.24 → 724 ÷ 7.24 = $100'},
+  INR:{op:'div',hint:'$1 = چەند روپیەی هیند (÷)',ex:'نموونە: 86.5 → 8650 ÷ 86.5 = $100'},
+  PKR:{op:'div',hint:'$1 = چەند روپیەی پاکستان (÷)',ex:'نموونە: 278 → 2780 ÷ 278 = $10'},
+  EGP:{op:'div',hint:'$1 = چەند پاوەندی میسر (÷)',ex:'نموونە: 50.5 → 505 ÷ 50.5 = $10'},
+  SYP:{op:'div',hint:'$1 = چەند پاوەندی سووریا (÷)',ex:''},
+  LBP:{op:'div',hint:'$1 = چەند پاوەندی لوبنان (÷)',ex:''},
+  IRR:{op:'div',hint:'$1 = چەند ریال ئێران (÷)',ex:''},
+  MAD:{op:'div',hint:'$1 = چەند درهمی مەغریب (÷)',ex:'نموونە: 9.90 → 990 ÷ 9.90 = $100'},
+  DZD:{op:'div',hint:'$1 = چەند دینار جەزائیر (÷)',ex:''},
+  TND:{op:'div',hint:'$1 = چەند دینار تونس (÷)',ex:'نموونە: 3.10 → 310 ÷ 3.10 = $100'},
+  MXN:{op:'div',hint:'$1 = چەند پێسۆ (÷)',ex:'نموونە: 17.8 → 1780 ÷ 17.8 = $100'},
+  BRL:{op:'div',hint:'$1 = چەند ریالی برازیل (÷)',ex:'نموونە: 5.80 → 580 ÷ 5.80 = $100'},
+  RUB:{op:'div',hint:'$1 = چەند روبڵ (÷)',ex:'نموونە: 89 → 8900 ÷ 89 = $100'},
+  JPY:{op:'div',hint:'$1 = چەند ینی ژاپۆن (÷)',ex:'نموونە: 149 → 14900 ÷ 149 = $100'},
+  KRW:{op:'div',hint:'$1 = چەند وۆن (÷)',ex:'نموونە: 1350 → 135000 ÷ 1350 = $100'},
+  IDR:{op:'div',hint:'$1 = چەند روپیەی ئیندونیزیا (÷)',ex:''},
+  NGN:{op:'div',hint:'$1 = چەند نایرە (÷)',ex:''},
+};
+
+// Kurdish why-text for mul vs div
+const WHY_MUL = (cur) => `دینار کوەیتی (${cur}) لە دۆلار بەترە — نرخەکە واتای «١ ${cur} = X دۆلار» دەدات، بۆیە بڕەکەت × نرخ دەکەیت.`;
+const WHY_DIV = (cur) => `ئەم دراوە لە دۆلار کەمترە — نرخەکە واتای «١ دۆلار = X ${cur}» دەدات، بۆیە بڕەکەت ÷ نرخ دەکەیت.`;
+const WHY_USD = () => 'دۆلاری ئەمریکی بنەماکەیە — نرخەکە ١ بەرامبەر خۆیەتی، هیچ گۆڕانی پێویست ناکرێت.';
+const WHY_IQD = () => 'دینار عێراقی بەپێی نرخی سەرەوە دەگۆڕدرێت — بڕەکەت داوابکە بە ژمارەی دینار و ÷ نرخ دەکەیت.';
+
+const NAMES={USD:'دۆلار',IQD:'دینار',KWD:'دینار کوەیتی',BHD:'دینار بەحرەینی',OMR:'ریال عومانی',JOD:'دینار ئوردونی',GBP:'پاوەند',EUR:'یۆرۆ',CHF:'فرانک سویسری',SGD:'دۆلاری سینگاپور',BND:'دۆلاری بروناى',AUD:'دۆلاری ئوسترالیا',CAD:'دۆلاری کەنەدا',NZD:'دۆلاری نیوزیلەند',NOK:'کرۆنی نەرویژی',SEK:'کرۆنی سویدی',TRY:'لیرەی تورک',SAR:'ریال',AED:'درهم',QAR:'ریالی قەتەر',CNY:'یوانی چین',INR:'روپیەی هیند',PKR:'روپیەی پاکستان',EGP:'پاوەندی میسر',SYP:'پاوەندی سووریا',LBP:'پاوەندی لوبنان',IRR:'ریال ئێران',MAD:'درهمی مەغریب',DZD:'دینار جەزائیر',TND:'دینار تونس',MXN:'پێسۆی مێکسیک',BRL:'ریالی برازیل',RUB:'روبڵی ڕووسیا',JPY:'ینی ژاپۆن',KRW:'وۆنی کۆریا',IDR:'روپیەی ئیندونیزیا',NGN:'نایرەی نیجیریا'};
+const FLAGS={USD:'🇺🇸',IQD:'🇮🇶',KWD:'🇰🇼',BHD:'🇧🇭',OMR:'🇴🇲',JOD:'🇯🇴',GBP:'🇬🇧',EUR:'🇪🇺',CHF:'🇨🇭',SGD:'🇸🇬',BND:'🇧🇳',AUD:'🇦🇺',CAD:'🇨🇦',NZD:'🇳🇿',NOK:'🇳🇴',SEK:'🇸🇪',TRY:'🇹🇷',SAR:'🇸🇦',AED:'🇦🇪',QAR:'🇶🇦',CNY:'🇨🇳',INR:'🇮🇳',PKR:'🇵🇰',EGP:'🇪🇬',SYP:'🇸🇾',LBP:'🇱🇧',IRR:'🇮🇷',MAD:'🇲🇦',DZD:'🇩🇿',TND:'🇹🇳',MXN:'🇲🇽',BRL:'🇧🇷',RUB:'🇷🇺',JPY:'🇯🇵',KRW:'🇰🇷',IDR:'🇮🇩',NGN:'🇳🇬'};
+
+function f(v,dec){if(isNaN(v)||!isFinite(v)||v<0)return'—';return v.toLocaleString('en-US',{minimumFractionDigits:dec??2,maximumFractionDigits:dec??2});}
+
+function toUSD(cur,amount,price,iqdRate){
+  if(cur==='USD')return amount;
+  if(cur==='IQD')return amount/iqdRate;
+  if(STRONG.has(cur))return amount*price;
+  return amount/price;
+}
+function fromUSD(cur,usd,liveRate,iqdRate){
+  if(cur==='USD')return usd;
+  if(cur==='IQD')return usd*iqdRate;
+  if(STRONG.has(cur))return usd/liveRate;
+  return usd*liveRate;
+}
+
+let lastSrc = 'l';
+
+function buildOpBox(cur, side){
+  const opBox = document.getElementById(side+'-op-box');
+  const exHint = document.getElementById(side+'-ex-hint');
+  if(!cur || !INFO[cur]){ opBox.style.display='none'; exHint.style.display='none'; return; }
+  const info = INFO[cur];
+  const flag = FLAGS[cur]||'';
+  const name = NAMES[cur]||cur;
+
+  if(info.op==='mul'){
+    opBox.className='op-box op-mul';
+    opBox.innerHTML=`<div class="op-title">✖️ جارکردن — ${flag} ${name} بەهێزتر لە دۆلارە</div>
+      <div class="op-why">نرخی ئەمڕۆت داناوە، ئەمەش واتای «١ ${cur} = نرخ دۆلار» دەدات.<br>
+      <strong>فۆرمول:</strong> <span class="op-formula">بڕ × نرخ = دۆلار</span></div>`;
+    opBox.style.display='block';
+  } else if(info.op==='div'){
+    opBox.className='op-box op-div';
+    opBox.innerHTML=`<div class="op-title">➗ دابەشکردن — ${flag} ${name} لاوازتر لە دۆلارە</div>
+      <div class="op-why">نرخی ئەمڕۆت داناوە، ئەمەش واتای «١ دۆلار = نرخ ${cur}» دەدات.<br>
+      <strong>فۆرمول:</strong> <span class="op-formula">بڕ ÷ نرخ = دۆلار</span></div>`;
+    opBox.style.display='block';
+  } else {
+    opBox.className='op-box op-mul';
+    opBox.innerHTML=`<div class="op-title">🇺🇸 دۆلاری ئەمریکی — بنەمای گۆڕینەوە</div>
+      <div class="op-why">دۆلار بنەماکەیە، نرخیش ١ = ١. هیچ ژمارەکردنێک پێویست ناکرێت.</div>`;
+    opBox.style.display='block';
+  }
+
+  if(info.ex){
+    exHint.textContent = '📌 ' + info.hint + '  —  ' + info.ex;
+    exHint.style.display='block';
+  } else {
+    exHint.style.display='none';
+  }
+}
+
+function onCurChange(side){
+  const cur = document.getElementById(side+'-cur').value;
+  buildOpBox(cur, side);
+  if(side==='r'){
+    document.getElementById('r-price-row').style.display = cur ? 'flex' : 'none';
+  }
+  calc(side==='r'?'r':'l');
+}
+
+function calc(src){
+  if(src) lastSrc=src;
+  const iqdRate=parseFloat(document.getElementById('iqd-rate').value)||1536.50;
+  LIVE.IQD=iqdRate;
+
+  const lCur=document.getElementById('l-cur').value;
+  const rCur=document.getElementById('r-cur').value;
+  const lPrice=parseFloat(document.getElementById('l-price').value);
+  const rPrice=parseFloat(document.getElementById('r-price').value);
+  const lAmt=parseFloat(document.getElementById('l-amount').value);
+  const rAmt=parseFloat(document.getElementById('r-amount').value);
+
+  const clear=()=>{
+    ['res-usd','res-iqd','res-sell','res-sell-iqd'].forEach(id=>document.getElementById(id).textContent='—');
+    document.getElementById('sell-iqd-row').style.display='none';
+    document.getElementById('steps-box').style.display='none';
+  };
+
+  let totalUSD, srcCur, srcAmt, srcPrice, dstCur, dstAmt;
+
+  if(lastSrc==='l'){
+    if(!lCur||isNaN(lPrice)||lPrice<=0||isNaN(lAmt)||lAmt<=0){clear();return;}
+    totalUSD=toUSD(lCur,lAmt,lPrice,iqdRate);
+    srcCur=lCur; srcAmt=lAmt; srcPrice=lPrice;
+    if(rCur){
+      const dstRate=LIVE[rCur]||1;
+      const dstAmtCalc=fromUSD(rCur,totalUSD,dstRate,iqdRate);
+      const dec=BIG.has(rCur)?0:2;
+      document.getElementById('r-amount').value=f(dstAmtCalc,dec);
+    }
+  } else {
+    if(!rCur||isNaN(rPrice)||rPrice<=0||isNaN(rAmt)||rAmt<=0){clear();return;}
+    totalUSD=toUSD(rCur,rAmt,rPrice,iqdRate);
+    srcCur=rCur; srcAmt=rAmt; srcPrice=rPrice;
+    if(lCur){
+      const lRate=LIVE[lCur]||1;
+      const lAmtCalc=fromUSD(lCur,totalUSD,lRate,iqdRate);
+      document.getElementById('l-amount').value=f(lAmtCalc,BIG.has(lCur)?0:2);
+    }
+    dstAmt=rAmt; dstCur=rCur;
+  }
+
+  const totalIQD=totalUSD*iqdRate;
+  document.getElementById('res-usd').textContent='$'+f(totalUSD,2);
+  document.getElementById('res-iqd').textContent=f(totalIQD,2)+' IQD';
+
+  const displaySellCur = lastSrc==='l' ? rCur : lCur;
+  if(displaySellCur){
+    const rate=LIVE[displaySellCur]||1;
+    const sellAmt=fromUSD(displaySellCur,totalUSD,rate,iqdRate);
+    const dec=BIG.has(displaySellCur)?0:2;
+    document.getElementById('res-sell').textContent=f(sellAmt,dec)+' '+displaySellCur;
+    document.getElementById('res-sell-lbl').textContent=(FLAGS[displaySellCur]||'')+' بڕی فرۆشتن بە '+(NAMES[displaySellCur]||'');
+    if(displaySellCur!=='IQD'){
+      document.getElementById('res-sell-iqd').textContent=f(totalIQD,2)+' IQD';
+      document.getElementById('res-sell-iqd-lbl').textContent='🇮🇶 '+f(sellAmt,dec)+' '+displaySellCur+' بە دینار';
+      document.getElementById('sell-iqd-row').style.display='flex';
+    } else { document.getElementById('sell-iqd-row').style.display='none'; }
+  } else {
+    document.getElementById('res-sell').textContent='—';
+    document.getElementById('res-sell-lbl').textContent='🏦 بڕی فرۆشتن';
+    document.getElementById('sell-iqd-row').style.display='none';
+  }
+
+  // ── RICH STEPS ──
+  const srcFlag = FLAGS[srcCur]||'';
+  const srcName = NAMES[srcCur]||srcCur;
+
+  // Step 1 label + why
+  let sl1label='', sl1why='', s1text='';
+  if(srcCur==='USD'){
+    sl1label=`<span>🇺🇸</span> گام ١ — دۆلار (گۆڕینی پێویست ناکرێت)`;
+    sl1why = WHY_USD();
+    s1text = f(srcAmt,2)+' USD  →  $'+f(totalUSD,2);
+    document.getElementById('sr1').className='step-row';
+    document.getElementById('sl1-label').className='step-label step-label-usd';
+  } else if(srcCur==='IQD'){
+    sl1label=`<span>🇮🇶</span> گام ١ — گۆڕینی دینار بۆ دۆلار (÷ دابەشکردن)`;
+    sl1why = WHY_IQD();
+    s1text = f(srcAmt,2)+' IQD  ÷  '+f(iqdRate,2)+' = $'+f(totalUSD,4);
+    document.getElementById('sr1').className='step-row';
+    document.getElementById('sl1-label').className='step-label step-label-div';
+  } else if(STRONG.has(srcCur)){
+    sl1label=`<span>${srcFlag}</span> گام ١ — گۆڕینی ${srcName} بۆ دۆلار (× جارکردن)`;
+    sl1why = `${srcName} (${srcCur}) لە دۆلار بەترە — نرخی تۆ واتای «١ ${srcCur} = ${srcPrice} دۆلار» دەدات. بۆیە: بڕ × نرخ = دۆلار.`;
+    s1text = f(srcAmt,2)+' '+srcCur+'  ×  '+srcPrice+'  = $'+f(totalUSD,4);
+    document.getElementById('sr1').className='step-row';
+    document.getElementById('sl1-label').className='step-label step-label-mul';
+  } else {
+    sl1label=`<span>${srcFlag}</span> گام ١ — گۆڕینی ${srcName} بۆ دۆلار (÷ دابەشکردن)`;
+    sl1why = `${srcName} (${srcCur}) لە دۆلار کەمترە — نرخی تۆ واتای «١ دۆلار = ${srcPrice} ${srcCur}» دەدات. بۆیە: بڕ ÷ نرخ = دۆلار.`;
+    s1text = f(srcAmt,2)+' '+srcCur+'  ÷  '+srcPrice+'  = $'+f(totalUSD,4);
+    document.getElementById('sr1').className='step-row';
+    document.getElementById('sl1-label').className='step-label step-label-div';
+  }
+  document.getElementById('sl1-label').innerHTML = sl1label;
+  document.getElementById('sl1-why').textContent = sl1why;
+  document.getElementById('s1').textContent = s1text;
+
+  // Step 2
+  document.getElementById('s2').textContent = '$'+f(totalUSD,4)+'  ×  '+f(iqdRate,2)+' = '+f(totalIQD,2)+' IQD';
+
+  // Bridge nodes
+  const dstCurDisplay = displaySellCur || '?';
+  document.getElementById('bridge-src').textContent = srcFlag+' '+srcCur;
+  document.getElementById('bridge-dst').textContent = (FLAGS[dstCurDisplay]||'')+ ' ' + dstCurDisplay;
+
+  // Final
+  document.getElementById('s3').textContent = '$'+f(totalUSD,2)+'  /  '+f(totalIQD,2)+' IQD';
+
+  document.getElementById('steps-box').style.display='block';
+}
+
+function doReset(){
+  ['l-cur','r-cur'].forEach(id=>document.getElementById(id).value='');
+  ['l-price','l-amount','r-price','r-amount','note'].forEach(id=>document.getElementById(id).value='');
+  ['res-usd','res-iqd','res-sell','res-sell-iqd'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('res-sell-lbl').textContent='🏦 بڕی فرۆشتن';
+  document.getElementById('sell-iqd-row').style.display='none';
+  document.getElementById('steps-box').style.display='none';
+  ['l-op-box','r-op-box'].forEach(id=>{document.getElementById(id).style.display='none';});
+  ['l-ex-hint','r-ex-hint'].forEach(id=>{document.getElementById(id).style.display='none';});
+  document.getElementById('r-price-row').style.display='none';
+  lastSrc='l';
+}
+
+function toggleDecimal(){
+  const d = document.getElementById('decimal-detail');
+  const t = document.querySelector('.decimal-toggle');
+  if(d.style.display==='block'){
+    d.style.display='none';
+    t.textContent='▼ زیاتر بزانە — بۆچی سیستەمی خاڵی دەسمالی بەکاردێت؟';
+  } else {
+    d.style.display='block';
+    t.textContent='▲ داخستن';
+  }
+}
+
+document.getElementById('iqd-rate').addEventListener('input',()=>{ calc(); icCalc(); mcCalc(); });
+
+// ══════════════════════════════════════
+//  MULTI-CURRENCY PANEL
+// ══════════════════════════════════════
+const MC_CURRENCIES = [
+  { code:'USD', flag:'🇺🇸', name:'دۆلار',            type:'usd'    },
+  { code:'EUR', flag:'🇪🇺', name:'یۆرۆ',             type:'strong' },
+  { code:'GBP', flag:'🇬🇧', name:'پاوەند',            type:'strong' },
+  { code:'CHF', flag:'🇨🇭', name:'فرانک سویسری',      type:'strong' },
+  { code:'KWD', flag:'🇰🇼', name:'دینار کوەیتی',      type:'strong' },
+  { code:'JOD', flag:'🇯🇴', name:'دینار ئوردونی',     type:'strong' },
+  { code:'AUD', flag:'🇦🇺', name:'دۆلاری ئوسترالیا', type:'strong' },
+  { code:'CAD', flag:'🇨🇦', name:'دۆلاری کەنەدا',    type:'strong' },
+  { code:'SAR', flag:'🇸🇦', name:'ریال سعودی',        type:'weak'   },
+  { code:'AED', flag:'🇦🇪', name:'درهمی ئیمارات',    type:'weak'   },
+  { code:'TRY', flag:'🇹🇷', name:'لیرەی تورک',       type:'weak'   },
+  { code:'NOK', flag:'🇳🇴', name:'کرۆنی نەرویژی',    type:'weak'   },
+  { code:'SEK', flag:'🇸🇪', name:'کرۆنی سویدی',      type:'weak'   },
+  { code:'CNY', flag:'🇨🇳', name:'یوانی چین',         type:'weak'   },
+  { code:'INR', flag:'🇮🇳', name:'روپیەی هیند',       type:'weak'   },
+  { code:'EGP', flag:'🇪🇬', name:'پاوەندی میسر',      type:'weak'   },
+  { code:'QAR', flag:'🇶🇦', name:'ریالی قەتەر',       type:'weak'   },
+];
+
+function mcConvert(usdAmt, code) {
+  if (code === 'USD') return usdAmt;
+  if (STRONG.has(code)) {
+    const rate = LIVE[code] || 1;
+    return usdAmt / rate;
+  } else {
+    const rate = LIVE[code] || 1;
+    return usdAmt * rate;
+  }
+}
+
+function mcFmt(amt, code) {
+  if (BIG.has(code)) return amt.toLocaleString('en', {maximumFractionDigits: 0});
+  if (amt >= 1000)   return amt.toLocaleString('en', {maximumFractionDigits: 2});
+  if (amt >= 1)      return amt.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 4});
+  return amt.toLocaleString('en', {minimumFractionDigits: 4, maximumFractionDigits: 6});
+}
+
+function mcBuildExplain(r, iqdAmt, iqdRate, usdAmt) {
+  const rate = LIVE[r.code] || 1;
+  const fmtAmt = mcFmt(r.amt, r.code);
+
+  if (r.code === 'USD') {
+    return `
+      <span class="mce-lbl">📌 چۆنیەتی ژمارەکردن:</span><br>
+      دۆلار خۆی دراوی بنەمایە — ژمارەکردنی زیادە پێویست ناکات.<br>
+      <span class="mce-lbl">گام ١ — دینار ÷ نرخ:</span><br>
+      <span class="mce-math">${iqdAmt.toLocaleString('en')} IQD  ÷  ${iqdRate}  =  $${f(usdAmt,4)}</span><br>
+      <span class="mce-lbl">✅ ئەنجام:</span>
+      <span class="mce-res"> $${fmtAmt} USD</span>`;
+  }
+
+  if (STRONG.has(r.code)) {
+    return `
+      <span class="mce-lbl">📌 ${r.flag} ${r.name} (${r.code}) — دراوی بەهێز</span><br>
+      <span class="mce-note">چونکە ${r.code} لە دۆلار بەترە، نرخ واتای «١ ${r.code} = $${rate.toFixed(4)}» دەدات.
+      بۆ وەرگرتنی ${r.code}، دۆلارەکان دابەش (÷) دەکرێن بە نرخ.</span><br><br>
+      <span class="mce-lbl">گام ١ — دینار بۆ دۆلار:</span><br>
+      <span class="mce-math">${iqdAmt.toLocaleString('en')} IQD  ÷  ${iqdRate}  =  $${f(usdAmt,4)}</span><br><br>
+      <span class="mce-lbl">گام ٢ — دۆلار بۆ ${r.code} (÷ دابەشکردن):</span><br>
+      <span class="mce-math">$${f(usdAmt,4)}  ÷  ${rate.toFixed(4)}  =  ${fmtAmt} ${r.code}</span><br><br>
+      <span class="mce-lbl">✅ ئەنجام:</span>
+      <span class="mce-res"> ${fmtAmt} ${r.code}</span>`;
+  }
+
+  // weak
+  return `
+    <span class="mce-lbl">📌 ${r.flag} ${r.name} (${r.code}) — دراوی لاواز</span><br>
+    <span class="mce-note">چونکە ${r.code} لە دۆلار کەمترە، نرخ واتای «$١ = ${rate.toFixed(2)} ${r.code}» دەدات.
+    بۆ وەرگرتنی ${r.code}، دۆلارەکان جار (×) دەکرێن بە نرخ.</span><br><br>
+    <span class="mce-lbl">گام ١ — دینار بۆ دۆلار:</span><br>
+    <span class="mce-math">${iqdAmt.toLocaleString('en')} IQD  ÷  ${iqdRate}  =  $${f(usdAmt,4)}</span><br><br>
+    <span class="mce-lbl">گام ٢ — دۆلار بۆ ${r.code} (× جارکردن):</span><br>
+    <span class="mce-math">$${f(usdAmt,4)}  ×  ${rate.toFixed(2)}  =  ${fmtAmt} ${r.code}</span><br><br>
+    <span class="mce-lbl">✅ ئەنجام:</span>
+    <span class="mce-res"> ${fmtAmt} ${r.code}</span>`;
+}
+
+function mcToggleRow(idx) {
+  const dataRow    = document.getElementById('mc-dr-' + idx);
+  const explainDiv = document.getElementById('mc-ex-' + idx);
+  if (!dataRow || !explainDiv) return;
+  const isOpen = explainDiv.classList.contains('mc-open');
+  // close all others first
+  document.querySelectorAll('.mc-explain-inner').forEach(el => el.classList.remove('mc-open'));
+  document.querySelectorAll('.mc-data-row').forEach(el => el.classList.remove('mc-open'));
+  if (!isOpen) {
+    explainDiv.classList.add('mc-open');
+    dataRow.classList.add('mc-open');
+  }
+}
+
+function mcCalc() {
+  const iqdRate = parseFloat(document.getElementById('iqd-rate').value) || 1536.50;
+  const iqdAmt  = parseFloat(document.getElementById('mc-iqd').value);
+  const bridge  = document.getElementById('mc-bridge');
+  const tbody   = document.getElementById('mc-tbody');
+
+  if (isNaN(iqdAmt) || iqdAmt <= 0) {
+    bridge.style.display = 'none';
+    tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;color:#6366f1;font-size:13px;padding:18px 0;">بڕی دینار بنووسە بۆ بینینی ئەنجامەکان...</td></tr>';
+    return;
+  }
+
+  const usdAmt = iqdAmt / iqdRate;
+
+  bridge.style.display = 'block';
+  bridge.textContent = `🇮🇶 ${iqdAmt.toLocaleString('en')} IQD  ÷  ${iqdRate}  =  🇺🇸 $${f(usdAmt, 4)} USD`;
+
+  const rows = MC_CURRENCIES.map(c => ({ ...c, amt: mcConvert(usdAmt, c.code) }));
+
+  let html = '';
+  rows.forEach((r, idx) => {
+    const rateLabel = r.code === 'USD'
+      ? '= 1.0000'
+      : STRONG.has(r.code)
+        ? `1 ${r.code} = $${(LIVE[r.code]||1).toFixed(4)}`
+        : `$1 = ${(LIVE[r.code]||1).toFixed(2)} ${r.code}`;
+
+    const explain = mcBuildExplain(r, iqdAmt, iqdRate, usdAmt);
+
+    html += `
+      <tr class="mc-data-row" id="mc-dr-${idx}" onclick="mcToggleRow(${idx})">
+        <td>
+          <div class="mc-cur-cell">
+            <span class="mc-flag">${r.flag}</span>
+            <div>
+              <div class="mc-cur-code">${r.code}</div>
+              <div class="mc-cur-name">${r.name}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div class="mc-amount ${r.type}">${mcFmt(r.amt, r.code)} ${r.code}</div>
+          <div class="mc-rate-cell">${rateLabel}</div>
+        </td>
+      </tr>
+      <tr class="mc-explain-row">
+        <td colspan="2">
+          <div class="mc-explain-inner" id="mc-ex-${idx}">${explain}</div>
+        </td>
+      </tr>`;
+  });
+
+  tbody.innerHTML = html;
+}
+
+// ══════════════════════════════════════
+//  IQD → ANY CURRENCY CONVERTER
+// ══════════════════════════════════════
+function icCurChange(){
+  const cur = document.getElementById('ic-cur').value;
+  const priceRow = document.getElementById('ic-price-row');
+  priceRow.style.display = (cur && cur !== 'USD') ? 'flex' : 'none';
+  // pre-fill the manual price with LIVE rate
+  if(cur && cur !== 'USD'){
+    const liveRate = LIVE[cur] || '';
+    const dec = STRONG.has(cur) ? 4 : 2;
+    document.getElementById('ic-price').value = liveRate ? parseFloat(liveRate.toFixed(dec)) : '';
+  }
+  icCalc();
+}
+
+function icCalc(){
+  const iqdRate = parseFloat(document.getElementById('iqd-rate').value) || 1536.50;
+  const iqdAmt  = parseFloat(document.getElementById('ic-iqd').value);
+  const cur     = document.getElementById('ic-cur').value;
+  const manualPrice = parseFloat(document.getElementById('ic-price').value);
+
+  const resBox   = document.getElementById('ic-res');
+  const stepsBox = document.getElementById('ic-steps');
+
+  if(!cur || isNaN(iqdAmt) || iqdAmt <= 0){
+    resBox.style.display = 'none';
+    stepsBox.style.display = 'none';
+    return;
+  }
+
+  // Step 1: IQD → USD
+  const usdAmt = iqdAmt / iqdRate;
+
+  // Step 2: USD → target
+  let outAmt, rate, rateUsed, step2text, step2why;
+
+  if(cur === 'USD'){
+    outAmt = usdAmt;
+    rateUsed = 1;
+    step2text = `$${f(usdAmt,4)} (دۆلارە، گۆڕین پێویست ناکرێت)`;
+    step2why  = 'دراوی مەبەست دۆلارە، ئەوەی لە گامی یەکەمەوە دەستمان هاتووە ئەنجامەکەیە.';
+  } else if(STRONG.has(cur)){
+    // strong: 1 CUR = X USD → USD / rate = CUR
+    rate = (!isNaN(manualPrice) && manualPrice > 0) ? manualPrice : (LIVE[cur] || 1);
+    rateUsed = rate;
+    outAmt = usdAmt / rate;
+    const dec = outAmt < 10 ? 4 : 2;
+    step2text = `$${f(usdAmt,4)}  ÷  ${rate}  =  ${f(outAmt, dec)} ${cur}`;
+    step2why  = `${NAMES[cur]||cur} لە دۆلار بەترە: نرخ واتای «١ ${cur} = ${rate} دۆلار» دەدات. بۆ وەرگرتنی ${cur} دۆلارەکان ÷ نرخ دەکەیت.`;
+  } else {
+    // weak: 1 USD = X CUR → USD * rate = CUR
+    rate = (!isNaN(manualPrice) && manualPrice > 0) ? manualPrice : (LIVE[cur] || 1);
+    rateUsed = rate;
+    outAmt = usdAmt * rate;
+    const dec = BIG.has(cur) ? 0 : 2;
+    step2text = `$${f(usdAmt,4)}  ×  ${rate}  =  ${f(outAmt, dec)} ${cur}`;
+    step2why  = `${NAMES[cur]||cur} لە دۆلار کەمترە: نرخ واتای «١ دۆلار = ${rate} ${cur}» دەدات. بۆ وەرگرتنی ${cur} دۆلارەکان × نرخ دەکەیت.`;
+  }
+
+  const dec = BIG.has(cur) ? 0 : (outAmt < 10 ? 4 : 2);
+  const flag = FLAGS[cur] || '';
+  const name = NAMES[cur] || cur;
+
+  // Show results
+  resBox.style.display = 'block';
+  document.getElementById('ic-r-iqd').textContent = f(iqdAmt, 0) + ' IQD';
+  document.getElementById('ic-r-usd').textContent = '$' + f(usdAmt, 4);
+  document.getElementById('ic-r-cur-lbl').textContent = flag + ' ' + name;
+  document.getElementById('ic-r-out').textContent = f(outAmt, dec) + ' ' + cur;
+
+  // Show steps
+  stepsBox.style.display = 'block';
+  stepsBox.innerHTML = `
+    <span class="lbl">🔢 گام بە گام:</span><br><br>
+    <span class="lbl">گام ١ — دینار بۆ دۆلار (÷ دابەشکردن):</span><br>
+    چونکە نرخی دینار واتای «١ دۆلار = ${iqdRate} IQD» دەدات، بڕەکەت ÷ نرخ دەکەیت:<br>
+    <span class="math">${f(iqdAmt,0)} IQD  ÷  ${iqdRate}  =  $${f(usdAmt,4)}</span>
+    <br><br>
+    <span class="lbl">گام ٢ — دۆلار بۆ ${flag} ${name}:</span><br>
+    ${step2why}<br>
+    <span class="math">${step2text}</span>
+    <br><br>
+    <span class="lbl">✅ ئەنجامی کۆتایی:</span><br>
+    <span class="math">${f(iqdAmt,0)} IQD  →  $${f(usdAmt,4)}  →  ${f(outAmt,dec)} ${cur}</span>
+  `;
+}
+
+function icReset(){
+  document.getElementById('ic-iqd').value = '';
+  document.getElementById('ic-cur').value = '';
+  document.getElementById('ic-price').value = '';
+  document.getElementById('ic-price-row').style.display = 'none';
+  document.getElementById('ic-res').style.display = 'none';
+  document.getElementById('ic-steps').style.display = 'none';
+}
+document.getElementById('l-price').addEventListener('input',()=>calc('l'));
+document.getElementById('l-amount').addEventListener('input',()=>calc('l'));
+document.getElementById('r-price').addEventListener('input',()=>calc('r'));
+document.getElementById('r-amount').addEventListener('input',()=>calc('r'));
+
+// ══════════════════════════════════════
+//  PROFIT / SPREAD CALCULATOR
+// ══════════════════════════════════════
+
+// Returns how many IQD equal 1 unit of `cur` at current live rates
+function prIqdPerUnit(cur, iqdRate) {
+  if (cur === 'USD') return iqdRate;
+  if (STRONG.has(cur)) return (LIVE[cur] || 1) * iqdRate;  // e.g. KWD: 3.26 × 1536.50
+  return iqdRate / (LIVE[cur] || 1);                        // e.g. TRY: 1536.50 / 44.32
+}
+
+function prCurChange() {
+  const cur      = document.getElementById('pr-cur').value;
+  const iqdRate  = parseFloat(document.getElementById('iqd-rate').value) || 1536.50;
+  const hint     = document.getElementById('pr-rate-hint');
+
+  if (!cur) { hint.textContent = ''; prCalcProfit(); return; }
+
+  // Auto-populate both inputs with the live IQD-equivalent rate
+  const liveIqd = prIqdPerUnit(cur, iqdRate);
+  const dec = liveIqd >= 10000 ? 0 : liveIqd >= 100 ? 0 : liveIqd >= 1 ? 2 : 4;
+  const rounded = parseFloat(liveIqd.toFixed(dec));
+
+  document.getElementById('pr-buy').value  = rounded;
+  document.getElementById('pr-sell').value = rounded;
+
+  const flag = FLAGS[cur] || '';
+  const name = NAMES[cur] || cur;
+  hint.textContent = '📌 نرخی زیندوو: ' + flag + ' ١ ' + cur + ' = ' + f(liveIqd, dec) + ' IQD';
+
+  prCalcProfit();
+}
+
+function prCalcProfit() {
+  const iqdRate  = parseFloat(document.getElementById('iqd-rate').value) || 1536.50;
+  const cur      = document.getElementById('pr-cur').value;
+  const amt      = parseFloat(document.getElementById('pr-amt').value);
+  const buyRate  = parseFloat(document.getElementById('pr-buy').value);
+  const sellRate = parseFloat(document.getElementById('pr-sell').value);
+
+  const resBox   = document.getElementById('pr-res');
+  const stepsBox = document.getElementById('pr-steps');
+
+  if (!cur || isNaN(amt) || amt <= 0 || isNaN(buyRate) || buyRate <= 0 || isNaN(sellRate) || sellRate <= 0) {
+    resBox.style.display   = 'none';
+    stepsBox.style.display = 'none';
+    return;
+  }
+
+  const flag = FLAGS[cur] || '';
+  const name = NAMES[cur] || cur;
+
+  // All arithmetic is in IQD per 1 foreign unit
+  const spreadIQD      = sellRate - buyRate;           // IQD profit per 1 unit
+  const totalProfitIQD = amt * spreadIQD;              // total IQD profit
+  const totalProfitUSD = totalProfitIQD / iqdRate;     // same in dollars
+  const totalCostIQD   = amt * buyRate;
+  const pct            = totalCostIQD > 0 ? (spreadIQD / buyRate) * 100 : 0;
+
+  const isProfit   = spreadIQD >= 0;
+  const clrMain    = isProfit ? '#4ade80' : '#f87171';
+  const clrUSD     = isProfit ? '#4ade80' : '#f87171';
+  const sign       = isProfit ? '+' : '';
+  const icon       = isProfit ? '📈' : '📉';
+
+  // Decimal places for spread display
+  const absSpr = Math.abs(spreadIQD);
+  const sprDec = absSpr < 1 ? 4 : absSpr < 100 ? 2 : 0;
+
+  resBox.style.display = 'block';
+
+  // Row 1 — spread per unit
+  const spreadEl = document.getElementById('pr-spread');
+  spreadEl.textContent  = sign + f(spreadIQD, sprDec) + ' IQD';
+  spreadEl.style.color  = clrMain;
+
+  // Row 2 — total IQD profit
+  const totalRow = document.getElementById('pr-total-iqd-row');
+  totalRow.className = 'profit-res-row ' + (isProfit ? 'hl-profit' : 'hl-loss');
+  const profIqdEl = document.getElementById('pr-profit-iqd');
+  profIqdEl.textContent = sign + f(Math.abs(totalProfitIQD), 0) + ' IQD';
+  profIqdEl.style.color = clrMain;
+
+  // Row 3 — total USD profit
+  const profUsdEl = document.getElementById('pr-profit-usd');
+  profUsdEl.textContent = sign + '$' + f(Math.abs(totalProfitUSD), 2);
+  profUsdEl.style.color = clrUSD;
+
+  // Row 4 — margin %
+  const pctEl = document.getElementById('pr-pct');
+  pctEl.textContent = sign + f(Math.abs(pct), 2) + '%';
+  pctEl.style.color = isProfit ? '#a78bfa' : '#f87171';
+
+  // Step-by-step explanation
+  stepsBox.style.display = 'block';
+  stepsBox.innerHTML = `
+<span class="ps-lbl">📌 ${flag} ${name} (${cur}) — گام بە گام:</span><br><br>
+<span class="ps-lbl">گام ١ — سپرێد بە یەکە:</span><br>
+نرخی فرۆشتن مینووس نرخی کڕین<br>
+<span class="ps-math">${f(sellRate, sprDec)} − ${f(buyRate, sprDec)} = ${sign}${f(spreadIQD, sprDec)} IQD بۆ هەر ١ ${cur}</span><br><br>
+<span class="ps-lbl">گام ٢ — کۆی سوود:</span><br>
+سپرێد جار بکە بە بڕی ${flag} ${name}<br>
+<span class="ps-math">${f(amt, BIG.has(cur) ? 0 : 2)} × ${f(spreadIQD, sprDec)} = ${sign}${f(Math.abs(totalProfitIQD), 0)} IQD</span><br><br>
+<span class="ps-lbl">گام ٣ — گۆڕینی بۆ دۆلار:</span><br>
+کۆی IQD دابەش بکە بە نرخی دینار<br>
+<span class="ps-math">${f(Math.abs(totalProfitIQD), 0)} ÷ ${iqdRate} = ${sign}$${f(Math.abs(totalProfitUSD), 2)}</span><br><br>
+<span class="ps-lbl">${icon} ئەنجام — لایەنی سوود:</span><br>
+<span class="ps-math">${f(Math.abs(pct), 2)}% لە سەر نرخی کڕین</span>`;
+}
+
+function prReset() {
+  ['pr-cur','pr-amt','pr-buy','pr-sell'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('pr-rate-hint').textContent = '';
+  document.getElementById('pr-res').style.display    = 'none';
+  document.getElementById('pr-steps').style.display  = 'none';
+}
+
+fetch('https://api.exchangerate-api.com/v4/latest/USD')
+  .then(r=>r.json()).then(d=>{
+    if(d&&d.rates){
+      ['KWD','BHD','OMR','JOD','GBP','EUR','CHF','SGD','BND','AUD','CAD','NZD'].forEach(c=>{if(d.rates[c])LIVE[c]=1/d.rates[c];});
+      ['TRY','SAR','AED','QAR','CNY','INR','PKR','EGP','SYP','LBP','IRR','MAD','DZD','TND','MXN','BRL','RUB','JPY','KRW','IDR','NGN','NOK','SEK'].forEach(c=>{if(d.rates[c])LIVE[c]=d.rates[c];});
+      // refresh ic-price if a currency is already picked
+      const cur = document.getElementById('ic-cur').value;
+      if(cur && cur !== 'USD' && LIVE[cur]){
+        const dec = STRONG.has(cur) ? 4 : 2;
+        document.getElementById('ic-price').value = parseFloat(LIVE[cur].toFixed(dec));
+        icCalc();
+      }
+      mcCalc();  // refresh multi-currency panel with live rates
+    }
+  }).catch(()=>{});
+</script>
+</body>
+</html>
